@@ -1,9 +1,12 @@
+from __future__ import annotations
+
+
 class HTMLNode:
     def __init__(
         self,
         tag: str | None = None,
         value: str | None = None,
-        children: list["HTMLNode"] | None = None,
+        children: list[HTMLNode] | None = None,
         props: dict[str, str] | None = None,
     ) -> None:
         self.tag = tag
@@ -11,8 +14,11 @@ class HTMLNode:
         self.children = children
         self.props = props
 
+    def to_html(self):
+        raise NotImplementedError("to_html method not implemented")
+
     def to_self(self):
-        raise NotImplementedError()
+        raise NotImplementedError("to_self method not implemented")
 
     def props_to_html(self) -> str:
         if not self.props:
@@ -24,3 +30,40 @@ class HTMLNode:
 
     def __repr__(self) -> str:
         return f"HTMLNode({self.tag}, {self.value}, {self.children}, {self.props})"
+
+
+class LeafNode(HTMLNode):
+    def __init__(
+        self, tag: str, value: str, props: dict[str, str] | None = None
+    ) -> None:
+        super().__init__(tag, value, None, props)
+
+    def to_html(self) -> str:
+        if self.value is None:
+            raise ValueError("invalid HTML: no value")
+        if self.tag is None:
+            return self.value
+        return f"<{self.tag}{self.props_to_html()}>{self.value}</{self.tag}>"
+
+    def __repr__(self) -> str:
+        return f"HTMLNode({self.tag}, {self.value}, {self.props})"
+
+
+class ParentNode(HTMLNode):
+    def __init__(
+        self,
+        tag: str,
+        children: list[HTMLNode],
+        props: dict[str, str] | None = None,
+    ) -> None:
+        super().__init__(tag, None, children, props)
+
+    def to_html(self) -> str:
+        if not self.tag:
+            raise ValueError("invalid HTML: parent with no tag")
+        if not self.children:
+            raise ValueError("invalid HTML: parent with no children")
+        children_html = ""
+        for child in self.children:
+            children_html += child.to_html()
+        return f"<{self.tag}{self.props_to_html()}>{children_html}</{self.tag}>"

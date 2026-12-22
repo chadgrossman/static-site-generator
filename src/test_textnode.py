@@ -26,10 +26,13 @@ class TestTextNode(unittest.TestCase):
         )
 
     def test_dif_types(self):
-        node = TextNode("This is a text node", TextType.PLAIN)
+        node = TextNode("This is a text node", TextType.TEXT)
         node2 = TextNode("This is a bold node", TextType.BOLD)
         self.assertNotEqual(node, node2)
 
+
+if __name__ == "__main__":
+    unittest.main()
 
 if __name__ == "__main__":
     unittest.main()
