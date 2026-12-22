@@ -1,3 +1,5 @@
+import re
+
 from textnode import *
 
 
@@ -22,3 +24,19 @@ def split_nodes_delimiter(
             else:
                 new_nodes.append(TextNode(substring, text_type))
     return new_nodes
+
+
+def extract_markdown_images(text) -> list[tuple[str, str]]:
+    images = []
+    matches = re.findall(r"!\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
+    for match in matches:
+        images.append((match[0], match[1]))
+    return images
+
+
+def extract_markdown_links(text) -> list[tuple[str, str]]:
+    links = []
+    matches = re.findall(r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
+    for match in matches:
+        links.append((match[0], match[1]))
+    return links

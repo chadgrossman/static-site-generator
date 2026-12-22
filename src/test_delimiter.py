@@ -1,10 +1,10 @@
 import unittest
 
-from delimiter import split_nodes_delimiter
+from delimiter import *
 from textnode import *
 
 
-class TestDelimiter(unittest.TestCase):
+class TestInlineMarkdown(unittest.TestCase):
     def test_single_code(self):
         node = TextNode("This is text with a `code block` word", TextType.TEXT)
         new_nodes = split_nodes_delimiter([node], "`", TextType.CODE)
@@ -124,4 +124,52 @@ class TestDelimiter(unittest.TestCase):
                 TextNode(" word", TextType.TEXT),
             ],
             new_nodes,
+        )
+
+
+class TestImageExtraction(unittest.TestCase):
+    def test_extract_markdown_images(self):
+        matches = extract_markdown_images(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png)"
+        )
+        self.assertListEqual([("image", "https://i.imgur.com/zjjcJKZ.png")], matches)
+
+    def test_two_images(self):
+        text = "This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
+        extracted = extract_markdown_images(text)
+        self.assertEqual(
+            extracted,
+            [
+                ("rick roll", "https://i.imgur.com/aKaOqIh.gif"),
+                ("obi wan", "https://i.imgur.com/fJRm4Vk.jpeg"),
+            ],
+        )
+
+    def test_image_not_link(self):
+        text = "This is text with a link [to boot dev](https://www.boot.dev) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
+        extracted = extract_markdown_images(text)
+        self.assertEqual(
+            extracted,
+            [("obi wan", "https://i.imgur.com/fJRm4Vk.jpeg")],
+        )
+
+
+class TestLinkExtraction(unittest.TestCase):
+    def test_two_links(self):
+        text = "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)"
+        extracted = extract_markdown_links(text)
+        self.assertEqual(
+            extracted,
+            [
+                ("to boot dev", "https://www.boot.dev"),
+                ("to youtube", "https://www.youtube.com/@bootdotdev"),
+            ],
+        )
+
+    def test_link_not_image(self):
+        text = "This is text with a link [to boot dev](https://www.boot.dev) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
+        extracted = extract_markdown_links(text)
+        self.assertEqual(
+            extracted,
+            [("to boot dev", "https://www.boot.dev")],
         )
