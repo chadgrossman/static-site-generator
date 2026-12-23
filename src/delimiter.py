@@ -89,3 +89,12 @@ def extract_markdown_links(text) -> list[tuple[str, str]]:
     for match in matches:
         links.append((match[0], match[1]))
     return links
+
+
+def markdown_to_blocks(markdown: str) -> list[str]:
+    blocks = []
+    for block in markdown.split("\n\n"):
+        if block == "" or block == "\n":
+            continue
+        blocks.append(block.strip())
+    return blocks
