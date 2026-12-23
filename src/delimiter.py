@@ -3,6 +3,16 @@ import re
 from textnode import *
 
 
+def text_to_textnodes(text) -> list[TextNode]:
+    text_nodes = [TextNode(text, TextType.TEXT)]
+    text_nodes = split_nodes_delimiter(text_nodes, "**", TextType.BOLD)
+    text_nodes = split_nodes_delimiter(text_nodes, "_", TextType.ITALIC)
+    text_nodes = split_nodes_delimiter(text_nodes, "`", TextType.CODE)
+    text_nodes = split_nodes_link(text_nodes)
+    text_nodes = split_nodes_image(text_nodes)
+    return text_nodes
+
+
 def split_nodes_delimiter(
     old_nodes: list[TextNode], delimiter: str, text_type: TextType
 ) -> list[TextNode]:
@@ -53,7 +63,6 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
             continue
         remaining = node.text
         extracted = extract_markdown_links(remaining)
-        print(extracted)
         for anchor, link in extracted:
             # Look into re.finditer and match.start() / match.end()
             link_removed = remaining.split(f"[{anchor}]({link})", maxsplit=1)
