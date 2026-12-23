@@ -8,7 +8,8 @@ def main() -> None:
 
 
 def clear_folder(name: str) -> None:
-    shutil.rmtree(name)
+    if os.path.exists(name):
+        shutil.rmtree(name)
     os.mkdir(name)
 
 
