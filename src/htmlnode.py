@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 
 class HTMLNode:
     def __init__(
         self,
         tag: str | None = None,
         value: str | None = None,
-        children: list[HTMLNode] | None = None,
+        children: Sequence[HTMLNode] | None = None,
         props: dict[str, str] | None = None,
     ) -> None:
         self.tag = tag
@@ -53,7 +55,7 @@ class ParentNode(HTMLNode):
     def __init__(
         self,
         tag: str,
-        children: list[HTMLNode],
+        children: Sequence[HTMLNode],
         props: dict[str, str] | None = None,
     ) -> None:
         super().__init__(tag, None, children, props)
