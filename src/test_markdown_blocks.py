@@ -186,6 +186,19 @@ this is paragraph text
             "<div><blockquote>This is a blockquote block</blockquote><p>this is paragraph text</p></div>",
         )
 
+    def test_block_quote_blankline(self):
+        md = """
+> "I am in fact a Hobbit in all but size."
+>
+> -- J.R.R. Tolkien
+        """
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            '<div><blockquote>"I am in fact a Hobbit in all but size."  -- J.R.R. Tolkien</blockquote></div>',
+        )
+
     def test_code(self):
         md = """
 ```
@@ -200,6 +213,18 @@ the **same** even with inline stuff
             html,
             "<div><pre><code>This is text that _should_ remain\nthe **same** even with inline stuff\n</code></pre></div>",
         )
+
+
+class TestHeaderExtract(unittest.TestCase):
+    def test_header(self):
+        md = "# Tolkien Fan Club"
+        title = extract_title(md)
+        self.assertEqual(title, "Tolkien Fan Club")
+
+    def test_no_header(self):
+        md = "## Tolkien Fan Club"
+        with self.assertRaises(ValueError):
+            extract_title(md)
 
 
 if __name__ == "__main__":

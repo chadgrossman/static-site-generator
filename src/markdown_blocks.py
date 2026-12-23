@@ -31,9 +31,9 @@ def block_to_block_type(block: str) -> BlockType:
     lines = block.split("\n")
     if len(lines) > 1 and lines[0] == "```" and lines[-1] == "```":
         return BlockType.CODE
-    if block.startswith("> "):
+    if block.startswith(">"):
         for line in lines:
-            if not line.startswith("> "):
+            if not line.startswith(">"):
                 return BlockType.PARAGRAPH
         return BlockType.QUOTE
     if block.startswith("- "):
@@ -49,6 +49,13 @@ def block_to_block_type(block: str) -> BlockType:
             i += 1
         return BlockType.OLIST
     return BlockType.PARAGRAPH
+
+
+def extract_title(md: str) -> str:
+    header = re.findall(r"(?<=^#\s)([^#].*)", md)
+    if not header:
+        raise ValueError("invalid markdown: no h1 found")
+    return header[0].strip()
 
 
 def markdown_to_html_node(markdown: str) -> ParentNode:
